@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>VIDEO STAGE · chess-ai-story</title>
+  <link rel="stylesheet" href="./player.css" />
+</head>
+<body>
+  <div id="stage">
+    <!-- 剪影层 -->
+    <div id="silhouette">
+      <div class="bg-base"></div>
+      <div class="bg-glow" id="bgGlow"></div>
+      <div class="glyph-field" id="glyphField"></div>
+      <div class="floor"></div>
+      <div class="piece-row" id="pieceRow"></div>
+
+      <div class="sil-center">
+        <div class="chip" id="silChip"></div>
+        <div class="sil-lines" id="silLines"></div>
+        <div class="sil-panel" id="silPanel">
+          <div class="sil-panel-glow"></div>
+          <img id="silImg" alt="" draggable="false" />
+        </div>
+        <div class="sil-extra" id="silExtra"></div>
+      </div>
+
+      <div class="endcard" id="endcard">
+        <div class="endcard-title" id="endcardTitle"></div>
+        <div class="endcard-sub" id="endcardSub"></div>
+      </div>
+    </div>
+
+    <!-- 应用层 -->
+    <iframe id="appFrame" src="/?video=1" title="app"></iframe>
+
+    <!-- HUD 字幕层 -->
+    <div id="hud">
+      <div class="caption-bar" id="captionBar">
+        <span class="chapter-tag" id="chapterTag"></span>
+        <span class="caption-text" id="captionText"></span>
+      </div>
+      <div class="codechip" id="codechip"></div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </div>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+/* ========== 基础 ========== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: #07080b; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+/* ========== 剪影层 ========== */
+#silhouette { position: absolute; inset: 0; }
+
+.bg-base {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 108%, #1d1410 0%, rgba(29, 20, 16, 0) 55%),
+    radial-gradient(140% 100% at 50% -20%, #10131c 0%, rgba(16, 19, 28, 0) 60%),
+    linear-gradient(180deg, #0a0c12 0%, #0b0a0e 55%, #120d0a 100%);
+}
+
+/* 文案后方的暖色背光 */
+.bg-glow {
+  position: absolute; left: 50%; top: 42%;
+  width: 1000px; height: 460px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(50% 50% at 50% 50%,
+    rgba(255, 219, 158, 0.85) 0%,
+    rgba(255, 205, 138, 0.38) 38%,
+    rgba(255, 195, 120, 0.0) 72%);
+  filter: blur(2px);
+}
+
+.glyph-field { position: absolute; inset: 0; }
+
+.glyph {
+  position: absolute;
+  font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif;
+  color: #05060a;
+  text-shadow: 0 0 18px rgba(255, 208, 140, 0.30), 0 0 60px rgba(255, 190, 110, 0.12);
+  will-change: transform, opacity;
+  line-height: 1;
+}
+
+.floor {
+  position: absolute; left: 0; right: 0; bottom: 17%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 214, 150, 0) 0%, rgba(255, 214, 150, 0.35) 50%, rgba(255, 214, 150, 0) 100%);
+}
+
+.piece-row { position: absolute; left: 0; right: 0; bottom: 17%; height: 0; }
+
+.puppet {
+  position: absolute; bottom: 0;
+  font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif;
+  color: #04050a;
+  text-shadow: 0 0 22px rgba(255, 205, 135, 0.35), 0 0 70px rgba(255, 190, 110, 0.15);
+  transform-origin: bottom center;
+  line-height: 1;
+  will-change: transform;
+}
+
+/* 中央内容列 */
+.sil-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding-top: 11vh;
+  gap: 3.2vh;
+}
+
+.chip {
+  font-size: 15px; letter-spacing: 0.5em; text-indent: 0.5em;
+  color: #f5e7cd;
+  border: 1px solid rgba(245, 231, 205, 0.4);
+  border-radius: 999px;
+  padding: 7px 22px;
+  background: rgba(10, 10, 14, 0.35);
+}
+
+.sil-lines {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1.6vh;
+  max-width: 72vw;
+  text-align: center;
+}
+
+.sil-line {
+  font-weight: 900;
+  color: #0b0c10;
+  letter-spacing: 0.12em;
+  line-height: 1.42;
+  text-shadow:
+    0 0 16px rgba(255, 235, 195, 0.65),
+    0 0 42px rgba(255, 220, 160, 0.35);
+  will-change: transform, opacity, filter;
+}
+
+.sil-line.lv1 { font-size: 44px; }
+.sil-line.lv2 { font-size: 38px; }
+.title .sil-line.lv1 { font-size: 58px; letter-spacing: 0.18em; }
+.title .sil-line.lv2 { font-size: 30px; letter-spacing: 0.3em; color: #1a140d; }
+
+/* 图片剪影卡 */
+.sil-panel {
+  position: relative;
+  display: none;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 236, 200, 0.22);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 46px rgba(255, 205, 135, 0.18);
+  will-change: transform, opacity, filter;
+}
+
+.sil-panel.show { display: block; }
+
+.sil-panel img {
+  display: block;
+  width: min(58vw, 700px);
+  filter: brightness(0.46) contrast(1.4) saturate(0.55);
+}
+
+.sil-panel-glow {
+  position: absolute; inset: -40%;
+  background: radial-gradient(50% 50% at 50% 45%, rgba(255, 210, 140, 0.22) 0%, rgba(255, 210, 140, 0) 65%);
+  pointer-events: none;
+}
+
+/* 扩展组件（勾选清单 / 三阶段 / 计数） */
+.sil-extra { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; min-height: 4vh; }
+
+.xrow {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 30px; font-weight: 800; letter-spacing: 0.1em;
+  color: #0b0c10;
+  text-shadow: 0 0 16px rgba(255, 235, 195, 0.6);
+  will-change: transform, opacity, filter;
+}
+
+.xrow .mark {
+  font-size: 26px; color: #0b0c10;
+  border: 2px solid #0b0c10; border-radius: 8px;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  text-shadow: 0 0 12px rgba(255, 235, 195, 0.6);
+  box-shadow: 0 0 18px rgba(255, 220, 160, 0.35);
+}
+
+.xrow .xlabel { font-size: 17px; font-weight: 400; letter-spacing: 0.35em; color: rgba(20, 16, 10, 0.85); margin-left: 6px; }
+
+.srow {
+  display: flex; align-items: center; gap: 18px;
+  max-width: 66vw; text-align: left;
+  font-size: 24px; font-weight: 700; letter-spacing: 0.06em;
+  color: #0b0c10;
+  text-shadow: 0 0 14px rgba(255, 235, 195, 0.55);
+  will-change: transform, opacity, filter;
+}
+
+.srow .no {
+  font-size: 15px; font-weight: 900; letter-spacing: 0.2em;
+  border: 1.5px solid #0b0c10; border-radius: 999px;
+  padding: 4px 12px;
+  box-shadow: 0 0 14px rgba(255, 220, 160, 0.3);
+  flex: none;
+}
+
+.crow { display: flex; gap: 9vw; }
+
+.citem { text-align: center; will-change: transform, opacity, filter; }
+
+.citem .num {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 88px; font-weight: 700; letter-spacing: 0.02em;
+  color: #0b0c10;
+  text-shadow: 0 0 18px rgba(255, 235, 195, 0.6), 0 0 50px rgba(255, 220, 160, 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+.citem .lab { font-size: 19px; letter-spacing: 0.5em; text-indent: 0.5em; color: #14100a; margin-top: 6px; text-shadow: 0 0 12px rgba(255, 235, 195, 0.5); }
+
+/* 结尾卡 */
+.endcard {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4vh;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.endcard-title {
+  font-size: 64px; font-weight: 900; letter-spacing: 0.2em; text-indent: 0.2em;
+  color: #0b0c10;
+  text-shadow: 0 0 18px rgba(255, 235, 195, 0.65), 0 0 52px rgba(255, 220, 160, 0.35);
+}
+
+.endcard-sub {
+  font-size: 20px; letter-spacing: 0.4em; text-indent: 0.4em;
+  color: #191309;
+  text-shadow: 0 0 14px rgba(255, 235, 195, 0.5);
+}
+
+/* ========== 应用层 ========== */
+#appFrame {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: 0;
+  opacity: 0;
+  will-change: opacity, transform;
+  transform-origin: 50% 46%;
+}
+
+/* ========== HUD ========== */
+#hud { position: absolute; inset: 0; pointer-events: none; }
+
+.caption-bar {
+  position: absolute; top: 2.6vh; left: 50%;
+  transform: translateX(-50%);
+  max-width: 66vw;
+  display: flex; align-items: baseline; gap: 14px;
+  background: rgba(11, 12, 16, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 10px 26px;
+  opacity: 0;
+  will-change: opacity;
+  backdrop-filter: none;
+}
+
+.chapter-tag {
+  flex: none;
+  font-size: 14px; letter-spacing: 0.25em; text-indent: 0.25em;
+  color: #f0d9a8;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  padding-right: 14px;
+}
+
+.caption-text {
+  font-size: 19px; line-height: 1.5;
+  color: #f2eee4;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.codechip {
+  position: absolute; left: 3vw; top: 50%;
+  transform: translateY(-50%);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 16px; line-height: 2;
+  color: #d9e2c9;
+  background: rgba(10, 12, 9, 0.68);
+  border: 1px solid rgba(217, 226, 201, 0.22);
+  border-radius: 12px;
+  padding: 16px 22px;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.codechip .ln::before { content: "$ "; color: rgba(217, 226, 201, 0.45); }
+
+.progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #e8b76a, #f5dfae);
+  box-shadow: 0 0 8px rgba(232, 183, 106, 0.7);
+}
