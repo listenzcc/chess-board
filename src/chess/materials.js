@@ -113,7 +113,6 @@ export function createMaterialSet(envMap) {
         envMapIntensity: 1.4,
         clearcoat: 1,
         clearcoatRoughness: 0.03,
-        transparent: true,
         side: THREE.DoubleSide
       }),
       black: physical({
@@ -125,7 +124,6 @@ export function createMaterialSet(envMap) {
         envMapIntensity: 1.4,
         clearcoat: 1,
         clearcoatRoughness: 0.05,
-        transparent: true,
         side: THREE.DoubleSide
       })
     },

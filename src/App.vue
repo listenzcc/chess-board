@@ -2,6 +2,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ChessScene } from './chess/ChessScene.js'
 import { gameList } from './chess/gameEngine.js'
+import { videoApi } from './videoApi.js'
 
 const canvasRef = ref(null)
 const currentMaterial = ref('wood')
@@ -65,13 +66,32 @@ function resetStopwatch() {
   stopwatch.value = '00:00.00'
 }
 
+// 视频模式：外部按帧设定秒表显示，真实计时停用
+function setStopwatchMs(ms, running = true) {
+  if (timerId) clearInterval(timerId)
+  timerId = null
+  elapsed = ms
+  lastTick = performance.now()
+  isRunning.value = running
+  stopwatch.value = formatTime(ms)
+}
+
 onMounted(() => {
+  const isVideo = new URLSearchParams(window.location.search).has('video')
   chessScene = new ChessScene(canvasRef.value, {
+    preserveDrawingBuffer: isVideo,
     onSelect: info => {
       selected.value = info
     }
   })
   chessScene.setMaterial('wood')
+
+  videoApi.attach({
+    scene: chessScene,
+    chooseMaterial,
+    chooseGame,
+    setStopwatchMs
+  })
 
   const params = new URLSearchParams(window.location.search)
 

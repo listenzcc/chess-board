@@ -15,7 +15,12 @@ export class ChessScene {
     this.selected = null
     this._disposed = false
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      // 视频逐帧捕获时保留绘图缓冲，避免合成后缓冲被清空造成空帧闪烁
+      preserveDrawingBuffer: options.preserveDrawingBuffer === true
+    })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
@@ -46,7 +51,6 @@ export class ChessScene {
     this.capturedGroup = new THREE.Group()
     this.scene.add(this.pieceGroup)
     this.scene.add(this.capturedGroup)
-    this.trayGeometry = new THREE.BoxGeometry(6.4, 0.12, 1.0)
     this.createSelectionRing()
     this.resetToInitial()
 
@@ -158,7 +162,7 @@ export class ChessScene {
       this.geometries[type],
       this.materials[this.currentMaterial][side]
     )
-    mesh.position.set(col - 3.5, 0, row - 3.5)
+    mesh.position.set(col - 3.5, 0.004, row - 3.5)
     mesh.rotation.y = side === 'white' ? 0 : Math.PI
     mesh.castShadow = true
     mesh.receiveShadow = true
@@ -169,14 +173,11 @@ export class ChessScene {
   }
 
   buildCapturedTray(captures) {
+    // 被吃棋子直接摆放在地面上，不再加托盘底板：
+    // 那块板既无信息量，又与地面近乎共面，相机移动时容易闪烁。
     for (const side of ['white', 'black']) {
       const list = captures.filter(item => item.capturedBy === side)
       const z = side === 'white' ? -5.3 : 5.3
-
-      const tray = new THREE.Mesh(this.trayGeometry, this.materials.boardFrame)
-      tray.position.set(0, -0.48, z)
-      tray.receiveShadow = true
-      this.capturedGroup.add(tray)
 
       const spacing = 0.62
       const startX = -((list.length - 1) * spacing) / 2
@@ -186,7 +187,7 @@ export class ChessScene {
           this.materials[this.currentMaterial][item.side]
         )
         mesh.scale.setScalar(0.62)
-        mesh.position.set(startX + index * spacing, -0.42, z)
+        mesh.position.set(startX + index * spacing, -0.416, z)
         mesh.rotation.y = item.side === 'white' ? 0 : Math.PI
         mesh.castShadow = true
         mesh.receiveShadow = true
@@ -274,7 +275,7 @@ export class ChessScene {
   selectPiece(piece) {
     this.selected = piece
     this.selectionRing.visible = true
-    this.selectionRing.position.set(piece.mesh.position.x, 0.015, piece.mesh.position.z)
+    this.selectionRing.position.set(piece.mesh.position.x, 0.025, piece.mesh.position.z)
     this.options.onSelect?.({
       type: piece.type,
       side: piece.side,
@@ -312,7 +313,6 @@ export class ChessScene {
     this.controls.dispose()
 
     Object.values(this.geometries).forEach(g => g.dispose())
-    this.trayGeometry.dispose()
     Object.values(this.materials).forEach(entry => {
       if (entry.isMaterial) entry.dispose()
       else Object.values(entry).forEach(m => m.dispose())
