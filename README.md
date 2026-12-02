@@ -19,6 +19,8 @@
 | 1    | 做棋盘和棋子展示；棋子可选木头、石头、玻璃，实时更换；棋盘用石头               | 程序化生成六种棋子几何体，三套 PBR 材质，轨道控制与点击选中 | `npm run build`，浏览器截图，CDP 注入点击 |
 | 2    | 连接简单数据库；选中对局后摆出对应局面；被吃棋子放对方侧、从左到右；旁边做秒表 | 本地 JSON 对局库，走法回放引擎，吃子托盘，左下角悬浮秒表    | python-chess 逐局校验，CDP 实测           |
 | 3    | 整理指令与实现成 README，配截图，写成技术 blog 短文                            | 本文档与三张配图                                            | 禁用句式 grep，图片引用检查               |
+| 4    | 建目录做"对局数据库 + 三维力线图"，节点为局面、边为走法，数据下载从简，渲染用 three.js | Lichess 拉取 PGN，python-chess 构建局面图，3d-force-graph 渲染 | CDP 探针，控制台错误 0 条        |
+| 5    | 缩放修复；同局面同颜色；点击节点回溯开局路径；视野放远；布局冻结；初始局面画黑点 | orbit 控制器，RdBu_r 频次着色，路径高亮与相机聚焦，远裁剪面扩大 | CDP 注入滚轮事件实测相机距离     |
 
 ## 第一轮：3D 场景与材质
 
@@ -57,6 +59,23 @@
 
 秒表放在左下角独立卡片，显示到百分秒，提供开始/暂停和复位。它独立于右侧面板，切换对局时始终可见。
 
+## 第三轮：局面力线图
+
+`graph/` 目录实现了一个独立页面：局面为节点、走法为有向边的三维力导向图。
+
+数据管道两步。第一步用 `graph/scripts/fetch_data.py` 从 Lichess API 拉取指定棋手的对局 PGN，当前候选池 2000 局。第二步用 `graph/scripts/build_graph.py --collapse` 解析：每个局面取 FEN 前 4 段做归一化，sha1 前 8 位作节点 id，同一局面在不同对局中重复出现时自动合并；有向边记录走法，重复出现计权重。折叠开启时，"一条路跑到黑"的线性链（无分叉、无汇合的连续局面）合并为单个链段节点，出现次数计 1，悬停标签写明"当前状态 → 终局/分叉状态"及首尾 FEN；链尾的终局局面一并吸收。2000 局共 122583 步，原始 109743 个局面折叠后剩 4884 节点、5514 条边。
+
+渲染用 three.js 生态的 `3d-force-graph`。节点的交互逻辑：
+
+- 节点颜色 = 出现频率，Blues 色带（低频白、高频蓝），按对数尺度展开
+- 黑点固定表示初始局面，不计入色带；变体开局各有自己的根，路径回溯从所有根同时 BFS
+- 链段节点 = 合并的线性链，出现次数计 1，大小因此偏小
+- 节点大小与边粗细 = 出现次数
+- 点击任意节点，从初始局面到该节点的发展路径会被橙色高亮串联，其余元素淡化，相机自动聚焦到路径，右下角面板显示路径长度；点击空白处取消
+- 布局收敛后冻结力模拟，拖拽节点不会触发重算
+
+拉取数据时踩到一个 API 坑：Lichess 的对局导出端点对无 `User-Agent` 的请求一律返回 404，连 `/api/user` 都正常，极易误判为棋手不存在。补上 UA 后解决。
+
 ## 验证记录
 
 | 项目            | 结果                                            |
@@ -81,6 +100,38 @@ npm run dev
 - `?game=immortal-game` 直接载入指定对局，可用 id 包括 `scholar-mate`、`fools-mate`、`evans-gambit`、`immortal-game`
 - `?material=glass` 直接切换材质，可选 `wood`、`stone`、`glass`
 
+### 力线图页面
+
+开发服务器运行时访问 `http://127.0.0.1:5173/graph/`。
+
+**不要用 `file://` 直接双击打开 `graph/index.html`。** 源码里 `main.js` 写的是 `import ForceGraph3D from '3d-force-graph'`，这是 npm 包的裸模块标识符，只有经过 Vite 转换后浏览器才认识。直接打开会报：
+
+```
+Uncaught TypeError: Failed to resolve module specifier "3d-force-graph".
+Relative references must start with either "/", "./", or "../".
+```
+
+同理，`dist/` 里的构建产物也必须通过静态服务器访问（`npm run preview`），`file://` 打开会受 ES Module 跨源限制。
+
+### 更新力线图数据
+
+```bash
+# 拉取指定棋手的对局候选池（默认 2000 局）
+python graph/scripts/fetch_data.py --user <棋手名> --max 2000 --out graph/data/games_pool.pgn
+
+# 重建节点边数据（--collapse 折叠"一条路跑到黑"的线性链为单点）
+python graph/scripts/build_graph.py --pgn graph/data/games_pool.pgn --out graph/data/graph.json --collapse
+```
+
+Python 环境需要 `chess`（python-chess）和 `requests`。刷新后如遇页面缓存问题，用 `npm run dev -- --force` 强制重建 Vite 依赖缓存。
+
+### 生产构建
+
+```bash
+npm run build    # 主应用与 graph 双入口，产物在 dist/
+npm run preview  # 本地静态预览 dist/
+```
+
 ## 代码分布
 
 | 文件                      | 行数 | 职责                   |
@@ -93,6 +144,12 @@ npm run dev
 | `src/chess/gameEngine.js` | 106  | 走法回放与吃子记录     |
 | `src/data/games.json`     | 53   | 四局对局数据           |
 | `src/main.js`             | 5    | Vue 入口               |
+| `graph/main.js`           | 251  | 力线图渲染、路径回溯、着色 |
+| `graph/index.html`        | 305  | 力线图页面与覆盖层     |
+| `graph/scripts/build_graph.py` | – | PGN 解析与图数据构建 |
+| `graph/scripts/select_games.py` | – | 候选池筛选（开局聚类 + 贪心） |
+| `graph/scripts/fetch_data.py`  | – | Lichess 对局拉取     |
+| `graph/data/graph.json`   | –    | 节点边数据，约 931 kB  |
 
 ## 小结
 

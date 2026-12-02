@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>国际象棋局面 · 三维力线图</title>
+    <style>
+      :root {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #efede7;
+      }
+
+      #graph {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .overlay {
+        position: absolute;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 16px;
+        box-shadow: 0 14px 40px rgba(60, 55, 45, 0.12);
+        padding: 16px;
+        pointer-events: none;
+      }
+
+      .brand {
+        top: 24px;
+        left: 28px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #2f2c27;
+        color: #f3efe6;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+      }
+
+      .brand h1 {
+        font-size: 17px;
+        font-weight: 650;
+        color: #2f2c27;
+        letter-spacing: 0.5px;
+      }
+
+      .brand p {
+        font-size: 10px;
+        letter-spacing: 1.6px;
+        color: #8b8579;
+        margin-top: 3px;
+      }
+
+      .stats {
+        top: 24px;
+        right: 28px;
+        width: 216px;
+      }
+
+      .stats h2 {
+        font-size: 12px;
+        font-weight: 650;
+        color: #2f2c27;
+        margin-bottom: 10px;
+      }
+
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #6f6a60;
+        padding: 5px 0;
+      }
+
+      .stat-row b {
+        font-variant-numeric: tabular-nums;
+        color: #2f2c27;
+      }
+
+      .stat-source {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #ebe7de;
+        font-size: 10px;
+        line-height: 1.5;
+        color: #9a9385;
+      }
+
+      .legend {
+        bottom: 24px;
+        left: 28px;
+        width: 224px;
+      }
+
+      .legend h2 {
+        font-size: 12px;
+        font-weight: 650;
+        color: #2f2c27;
+        margin-bottom: 8px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: #6f6a60;
+        padding: 3px 0;
+      }
+
+      .legend-bar {
+        width: 96px;
+        height: 10px;
+        border-radius: 5px;
+        flex: none;
+        background: linear-gradient(90deg, #f7fbff, #c6dbef, #6baed6, #08306b);
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+        background: #d97706;
+      }
+
+      .legend-line {
+        width: 26px;
+        height: 3px;
+        border-radius: 2px;
+        flex: none;
+        background: #8a8578;
+      }
+
+      .hint {
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 18px;
+        border-radius: 30px;
+        font-size: 11px;
+        color: #6f6a60;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .selection {
+        bottom: 24px;
+        right: 28px;
+        width: 260px;
+        display: none;
+      }
+
+      .selection.visible {
+        display: block;
+      }
+
+      .selection h2 {
+        font-size: 12px;
+        font-weight: 650;
+        color: #c2410c;
+        margin-bottom: 8px;
+      }
+
+      .sel-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #6f6a60;
+        padding: 4px 0;
+      }
+
+      .sel-row b {
+        font-variant-numeric: tabular-nums;
+        color: #2f2c27;
+      }
+
+      .sel-board {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid #ebe7de;
+        font-size: 10px;
+        line-height: 1.5;
+        word-break: break-all;
+        color: #9a9385;
+      }
+
+      .sel-tip {
+        margin-top: 6px;
+        font-size: 10px;
+        color: #b8b1a3;
+      }
+
+      .hint i {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #b8b1a3;
+      }
+
+      .loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 20;
+        background: #efede7;
+        font-size: 14px;
+        color: #8b8579;
+        transition: opacity 0.4s;
+      }
+
+      .loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      @media (max-width: 760px) {
+        .stats,
+        .legend {
+          display: none;
+        }
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/graph-DxYQwqoD.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/OrbitControls-B2779GNu.js">
+  </head>
+  <body>
+    <div id="graph"></div>
+
+    <div class="overlay brand">
+      <div class="brand-mark">♛</div>
+      <div>
+        <h1>国际象棋局面 · 三维力线图</h1>
+        <p>POSITION GRAPH · FEN NODES / MOVE EDGES</p>
+      </div>
+    </div>
+
+    <div class="overlay stats">
+      <h2>数据概览</h2>
+      <div class="stat-row"><span>对局数</span><b id="stat-games">–</b></div>
+      <div class="stat-row"><span>局面节点</span><b id="stat-nodes">–</b></div>
+      <div class="stat-row"><span>走法边</span><b id="stat-edges">–</b></div>
+      <div class="stat-row"><span>总步数</span><b id="stat-plies">–</b></div>
+      <div class="stat-source" id="stat-source"></div>
+    </div>
+
+    <div class="overlay legend">
+      <h2>图例</h2>
+      <div class="legend-item">
+        <span class="legend-bar"></span>
+        <span>节点颜色 = 出现频率（白 → 蓝）</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#1a1712;"></span>
+        <span>黑点 = 初始局面（变体开局各有根）</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot"></span>
+        <span>链段节点 = 一路走到黑的连续局面合并，悬停查看首尾</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot"></span>
+        <span>节点大小 = 出现次数</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-line"></span>
+        <span>边粗细 = 出现次数</span>
+      </div>
+    </div>
+
+    <div class="overlay hint">
+      <span>拖拽旋转</span><i></i><span>滚轮缩放</span><i></i><span>点击节点回溯发展路径</span>
+    </div>
+
+    <div class="overlay selection" id="selection"></div>
+
+    <div class="loading" id="loading">力模拟计算中，节点越多需要几秒收敛…</div>
+
+  </body>
+</html>
