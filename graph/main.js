@@ -25,29 +25,40 @@ const rootIds = nodes
 const rootSet = new Set(rootIds)
 const nodeById = new Map(nodes.map(n => [n.id, n]))
 
-// Blues colormap：低频 → 白，高频 → 蓝
+// 双色带：节点用 Blues（低频白 → 高频蓝），边用 Reds（低频浅红 → 高频深红）
 const BLUES = [
   [247, 251, 255], [222, 235, 247], [198, 219, 239], [158, 202, 225],
-  [107, 174, 214], [66, 146, 198], [33, 113, 181], [8, 48, 107]
+  [107, 174, 214], [66, 146, 198], [33, 113, 181], [8, 81, 156], [8, 48, 107]
+]
+const REDS = [
+  [255, 245, 240], [254, 224, 210], [252, 187, 161], [252, 146, 114],
+  [251, 106, 74], [239, 59, 44], [203, 24, 29], [165, 15, 21], [103, 0, 13]
 ]
 
-function colormap(t) {
-  const x = Math.max(0, Math.min(1, t)) * (BLUES.length - 1)
-  const i = Math.min(Math.floor(x), BLUES.length - 2)
+function ramp(palette, t) {
+  const x = Math.max(0, Math.min(1, t)) * (palette.length - 1)
+  const i = Math.min(Math.floor(x), palette.length - 2)
   const f = x - i
-  const c = BLUES[i].map((v, k) => Math.round(v + (BLUES[i + 1][k] - v) * f))
+  const c = palette[i].map((v, k) => Math.round(v + (palette[i + 1][k] - v) * f))
   return `rgb(${c[0]}, ${c[1]}, ${c[2]})`
 }
 
 // 初始局面不计入色带参考，单独画黑点
 const ROOT_COLOR = '#1a1712'
 const maxCount = Math.max(...nodes.filter(n => !rootSet.has(n.id)).map(n => n.count))
+const maxWeight = Math.max(...links.map(l => l.weight))
 
 function colorByCount(node) {
   if (rootSet.has(node.id)) return ROOT_COLOR
   // 低频白 → 高频蓝；次数分布右偏，对数尺度展开色带
   const t = Math.log(1 + node.count) / Math.log(1 + maxCount)
-  return colormap(t)
+  return ramp(BLUES, t)
+}
+
+function colorByWeight(link) {
+  // 边 Reds：走得越多越红，对数尺度展开
+  const t = Math.log(1 + link.weight) / Math.log(1 + maxWeight)
+  return ramp(REDS, t)
 }
 
 // 让相机沿当前方向移动到能装下目标节点集合的包围球处
@@ -227,8 +238,9 @@ function applyHighlight() {
       mat.color.set('#c2410c')
       mat.opacity = 1
     } else {
-      mat.color.set('#d8d3c8')
-      mat.opacity = highlightLinks.size ? 0.03 : 0.4
+      // 还原 Reds 本色（按边权重），淡化仅通过透明度表达
+      mat.color.set(colorByWeight(l))
+      mat.opacity = highlightLinks.size ? 0.06 : 0.55
     }
   }
 }
@@ -240,9 +252,9 @@ const graph = ForceGraph3D({ controlType: 'orbit' })(document.getElementById('gr
   .nodeVal(node => nodeSize(node))
   .nodeOpacity(0.94)
   .nodeLabel(node => nodeLabel(node))
-  .linkColor('#b8b1a3')
+  .linkColor(link => colorByWeight(link))
   .linkWidth(link => 0.4 + Math.sqrt(link.weight) * 0.8)
-  .linkOpacity(0.4)
+  .linkOpacity(0.5)
   .cooldownTicks(200)
   .cooldownTime(15000)
   .onNodeClick(node => (selected === node ? clearSelection() : selectNode(node)))
