@@ -53,19 +53,19 @@
 
 ## 目录结构
 
-| 文件                      | 职责                                                                    |
-| ------------------------- | ----------------------------------------------------------------------- |
-| `scripts/fetch_data.py`   | 从 Lichess API 分页拉取 PGN，参数 `--user`、`--max`、`--out`、`--until` |
-| `scripts/build_graph.py`  | 解析 PGN 生成节点边 JSON，`--collapse` 开启线性链折叠                   |
-| `scripts/select_games.py` | 候选池筛选（贪心最大重叠 / 开局前缀聚类），当前管道未使用，保留备用     |
-| `data/games_pool.pgn`     | 3281 局候选池（2014–2023 年）                                           |
-| `data/games_pool_2.pgn`   | 第二批拉取的 1281 局，已并入候选池                                      |
-| `data/games.pgn`          | 筛选实验留下的 100 局子集                                               |
-| `data/graph.json`         | 当前渲染用图数据，约 2.4 MB                                             |
-| `index.html` + `main.js`  | 页面、图例、统计面板与渲染交互逻辑                                      |
-| `img/graph.png`          | 全量折叠图截图，展示节点云、红色主干、统计面板与双色带图例            |
-| `img/traceback.png`      | 点击节点后的路径回溯截图，展示橙色路径与右下角发展路径面板            |
-| `video/`                 | 根据本文稿生成的朗读视频、旁白音频、时间轴与制作脚本；成片为 `video/output/graph-readme.mp4` |
+| 文件                      | 职责                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| `scripts/fetch_data.py`   | 从 Lichess API 分页拉取 PGN，参数 `--user`、`--max`、`--out`、`--until`                      |
+| `scripts/build_graph.py`  | 解析 PGN 生成节点边 JSON，`--collapse` 开启线性链折叠                                        |
+| `scripts/select_games.py` | 候选池筛选（贪心最大重叠 / 开局前缀聚类），当前管道未使用，保留备用                          |
+| `data/games_pool.pgn`     | 3281 局候选池（2014–2023 年）                                                                |
+| `data/games_pool_2.pgn`   | 第二批拉取的 1281 局，已并入候选池                                                           |
+| `data/games.pgn`          | 筛选实验留下的 100 局子集                                                                    |
+| `data/graph.json`         | 当前渲染用图数据，约 2.4 MB                                                                  |
+| `index.html` + `main.js`  | 页面、图例、统计面板与渲染交互逻辑                                                           |
+| `img/graph.png`           | 全量折叠图截图，展示节点云、红色主干、统计面板与双色带图例                                   |
+| `img/traceback.png`       | 点击节点后的路径回溯截图，展示橙色路径与右下角发展路径面板                                   |
+| `video/`                  | 根据本文稿生成的朗读视频、旁白音频、时间轴与制作脚本；成片为 `video/output/graph-readme.mp4` |
 
 ## 操作顺序
 
