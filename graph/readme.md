@@ -14,6 +14,7 @@
 | `data/games.pgn` | 筛选实验留下的 100 局子集 |
 | `data/graph.json` | 当前渲染用图数据，约 2.4 MB |
 | `index.html` + `main.js` | 页面、图例、统计面板与渲染交互逻辑 |
+| `analysis/` | 第三阶段：局面评分，含数学 blog、求解脚本与 Vue 可视化页面，详见 `analysis/README.md` |
 
 ## 操作顺序
 

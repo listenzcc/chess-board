@@ -1,0 +1,75 @@
+{
+  "train_games": 2624,
+  "test_games": 657,
+  "min_train_visits": 5,
+  "scored_positions": 3917,
+  "prior_score": -0.0011,
+  "model_mse": 0.86,
+  "baseline_mse": 0.9542,
+  "mse_reduction": 0.0987,
+  "solve_method": "iteration",
+  "iterations": 513,
+  "residual": 9.51654316461159e-08,
+  "bins": [
+    {
+      "bin": "[-1.0, -0.8)",
+      "n": 41,
+      "pred_mean": -1.0,
+      "obs_mean": -0.756
+    },
+    {
+      "bin": "[-0.8, -0.6)",
+      "n": 186,
+      "pred_mean": -0.698,
+      "obs_mean": -0.29
+    },
+    {
+      "bin": "[-0.6, -0.4)",
+      "n": 640,
+      "pred_mean": -0.481,
+      "obs_mean": -0.391
+    },
+    {
+      "bin": "[-0.4, -0.2)",
+      "n": 294,
+      "pred_mean": -0.305,
+      "obs_mean": -0.207
+    },
+    {
+      "bin": "[-0.2, 0.0)",
+      "n": 1046,
+      "pred_mean": -0.041,
+      "obs_mean": 0.041
+    },
+    {
+      "bin": "[0.0, 0.2)",
+      "n": 476,
+      "pred_mean": 0.122,
+      "obs_mean": 0.008
+    },
+    {
+      "bin": "[0.2, 0.4)",
+      "n": 355,
+      "pred_mean": 0.288,
+      "obs_mean": 0.394
+    },
+    {
+      "bin": "[0.4, 0.6)",
+      "n": 575,
+      "pred_mean": 0.476,
+      "obs_mean": 0.522
+    },
+    {
+      "bin": "[0.6, 0.8)",
+      "n": 196,
+      "pred_mean": 0.707,
+      "obs_mean": 0.495
+    },
+    {
+      "bin": "[0.8, 1.0)",
+      "n": 71,
+      "pred_mean": 0.842,
+      "obs_mean": 0.38
+    }
+  ]
+}
